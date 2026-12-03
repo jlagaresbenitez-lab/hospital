@@ -1,10 +1,6 @@
-class AppError(Exception):
-    """Error base controlado de la aplicación."""
+class ErrorApp(Exception):
+    """Excepción general de la aplicación."""
 
-
-class ValidacionError(AppError):
-    """Error lanzado cuando un dato no cumple las reglas de la entidad."""
-
-
-class BaseDatosError(AppError):
-    """Error lanzado cuando ocurre un fallo en MySQL o en un procedimiento."""
+    def __init__(self, mensaje: str = "Ocurrió un error en la aplicación."):
+        self.mensaje = mensaje
+        super().__init__(self.mensaje)

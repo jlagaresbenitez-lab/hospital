@@ -18,7 +18,6 @@ class DatabaseConnection:
     def _conectar(self):
         try:
             return mysql.connector.connect(**self._config)
-
         except Error as exc:
             raise BaseDatosError(
                 f"No se pudo conectar a MySQL: {exc}"
@@ -38,25 +37,31 @@ class DatabaseConnection:
             cursor.callproc(nombre_sp, parametros)
 
             resultados = []
-
             for resultado in cursor.stored_results():
                 resultados.extend(resultado.fetchall())
 
             conexion.commit()
 
-            return resultados if resultados else cursor.rowcount
+            if resultados:
+                return resultados
+            return cursor.rowcount if cursor.rowcount is not None and cursor.rowcount >= 0 else 0
 
         except Error as exc:
             if conexion and conexion.is_connected():
                 conexion.rollback()
-
             raise BaseDatosError(
                 f"Error en el procedimiento {nombre_sp}: {exc}"
             ) from exc
 
         finally:
-            if cursor:
-                cursor.close()
-
-            if conexion and conexion.is_connected():
-                conexion.close()
+            if cursor is not None:
+                try:
+                    cursor.close()
+                except Error:
+                    pass
+            if conexion is not None:
+                try:
+                    if conexion.is_connected():
+                        conexion.close()
+                except Error:
+                    pass
